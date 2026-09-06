@@ -133,6 +133,8 @@ Check:
 - Changes in MTU, path behavior, NAT, or local-network equipment.
 - Client and server logs for reconnects, timeouts, or repeated failures.
 - Whether the issue occurs with one client only or with multiple clients.
+- Review [MTU Testing](MTU-Testing) when symptoms suggest PMTU, fragmentation,
+  retransmission, or network-specific UDP-path differences.
 
 Test with a simple comparison: the same client and server from two different
 networks. If only one network fails, preserve that observation rather than
