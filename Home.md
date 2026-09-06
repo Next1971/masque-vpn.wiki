@@ -61,15 +61,26 @@ added, use it to find answers to questions such as:
 - Which network conditions can prevent a connection from working?
 - How should I collect information before opening a bug report?
 - What security and operational responsibilities remain with the VPS owner?
+## Wiki navigation
 
-Planned and upcoming sections include:
+- [Getting Started](Getting-Started)  
+  What you need before deployment and where to find the current setup instructions.
 
-- Installation and self-hosting guides
-- Configuration reference
-- Troubleshooting and FAQ
-- Architecture overview
-- Android, Android TV, and Windows platform notes
-- Security model and operational recommendations
+- [Architecture](Architecture)  
+  How MASQUE VPN combines QUIC, HTTP/3 `CONNECT-IP`, and mTLS.
+
+- [Troubleshooting](Troubleshooting)  
+  A first-pass checklist for reachability, UDP, certificates, clients, and logs.
+
+- [Security Model](Security-Model)  
+  Trust boundaries, credential handling, VPS-owner responsibilities, and limitations.
+
+- [FAQ](FAQ)  
+  Short answers to common deployment and project-scope questions.
+
+For implementation-specific instructions, supported-client details, release notes,
+and exact configuration formats, use the versioned documentation in the
+[main repository](https://github.com/Next1971/masque-vpn/tree/main/docs).
 
 ## Project status
 
