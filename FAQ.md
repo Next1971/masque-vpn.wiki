@@ -140,6 +140,21 @@ the protocols used by that destination. For example, HTTPS provides its own
 encryption between the client application and the website, while unencrypted
 application traffic remains unencrypted after it exits the VPN server.
 
+## Why is the default MTU 1369?
+
+MTU 1369 is a conservative interim default selected from the current MASQUE
+connection test matrix.
+
+Several tested paths passed at MTU 1400, but Android mobile testing on MTS
+passed at MTU 1370 and showed 100% DF-probe loss at MTU 1380. Choosing 1369
+preserves a small margin below the lowest successful tested boundary.
+
+This is not a universal PMTU guarantee. It should be re-evaluated as testing
+expands to more carriers, devices, IP stacks, server locations, and network
+conditions.
+
+See [MTU Testing](MTU-Testing) for the full data and decision log.
+
 ## What should I do when a connection fails?
 
 First, verify the server and client versions, endpoint, credentials, server
