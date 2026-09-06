@@ -1,33 +1,82 @@
 # MASQUE VPN Wiki
 
-Welcome to the documentation hub for **MASQUE VPN** — an experimental, self-hosted VPN based on QUIC, HTTP/3 CONNECT-IP, and mutual TLS.
+Welcome to the documentation hub for **MASQUE VPN** — an experimental,
+self-hosted VPN based on QUIC, HTTP/3 `CONNECT-IP`, and mutual TLS (mTLS).
 
-This Wiki complements the versioned documentation in the repository. The source of truth for implementation-specific and release-sensitive material remains the [`docs/`](https://github.com/Next1971/masque-vpn-mvp/tree/main/docs) directory.
+MASQUE VPN is designed for people who want to run their own VPN
+infrastructure on a VPS and use native clients on supported platforms.
+The project currently provides clients for Android, Android TV, and Windows.
+
+> [!WARNING]
+> MASQUE VPN is experimental software. Review the documentation, test in your
+> own environment, and do not rely on it as the sole solution for critical
+> connectivity or security requirements.
 
 ## Start here
 
-- [Repository README](https://github.com/Next1971/masque-vpn-mvp#readme) — overview, current status, and quick start
-- [Releases](https://github.com/Next1971/masque-vpn-mvp/releases) — published builds and changelogs
-- [Issues](https://github.com/Next1971/masque-vpn-mvp/issues) — bugs, ideas, and planned work
-- [Discussions](https://github.com/Next1971/masque-vpn-mvp/discussions) — questions and community discussion
+- [Repository README](https://github.com/Next1971/masque-vpn#readme)  
+  Project overview, current status, prerequisites, and quick-start information.
 
-## Repository documentation
+- [Releases](https://github.com/Next1971/masque-vpn/releases)  
+  Published builds, release notes, and changelogs.
 
-The following documents stay in the main repository and are maintained together with the code:
+- [Issues](https://github.com/Next1971/masque-vpn/issues)  
+  Bug reports, feature requests, and planned work.
 
-- [Client applications](https://github.com/Next1971/masque-vpn-mvp/blob/main/docs/CLIENTS.md)
-- [Censorship resistance](https://github.com/Next1971/masque-vpn-mvp/blob/main/docs/CENSORSHIP.md)
-- [Roadmap](https://github.com/Next1971/masque-vpn-mvp/blob/main/docs/ROADMAP.md)
+- [Discussions](https://github.com/Next1971/masque-vpn/discussions)  
+  Questions, feedback, deployment notes, and community discussion.
 
-## Planned Wiki sections
+## Documentation in the repository
+
+Implementation-specific, versioned, and release-sensitive documentation is
+maintained with the code in the main repository. Use those documents as the
+source of truth when deploying or upgrading MASQUE VPN.
+
+- [Client applications](https://github.com/Next1971/masque-vpn/blob/main/docs/CLIENTS.md)  
+  Platform support and notes for Android, Android TV, and Windows clients.
+
+- [Censorship resistance](https://github.com/Next1971/masque-vpn/blob/main/docs/CENSORSHIP.md)  
+  Reachability considerations, known limitations, and deployment context.
+
+- [Roadmap](https://github.com/Next1971/masque-vpn/blob/main/docs/ROADMAP.md)  
+  Planned work, priorities, and platform direction.
+
+- [Benchmarks](https://github.com/Next1971/masque-vpn/tree/main/docs/benchmarks)  
+  Performance-test material and supporting data, where available.
+
+- [Security policy](https://github.com/Next1971/masque-vpn/blob/main/SECURITY.md)  
+  Security-reporting process and project security guidance.
+
+- [Contributing](https://github.com/Next1971/masque-vpn/blob/main/CONTRIBUTING.md)  
+  Guidelines for issues, changes, and contributions.
+
+## Wiki navigation
+
+This Wiki focuses on durable conceptual and operational guidance. As pages are
+added, use it to find answers to questions such as:
+
+- How does MASQUE VPN use QUIC, HTTP/3, `CONNECT-IP`, and mTLS?
+- What do I need to prepare before self-hosting a server?
+- How do I configure a supported client?
+- Which network conditions can prevent a connection from working?
+- How should I collect information before opening a bug report?
+- What security and operational responsibilities remain with the VPS owner?
+
+Planned and upcoming sections include:
 
 - Installation and self-hosting guides
 - Configuration reference
 - Troubleshooting and FAQ
 - Architecture overview
-- Platform-specific notes for Android and Windows
+- Android, Android TV, and Windows platform notes
 - Security model and operational recommendations
 
 ## Project status
 
-MASQUE VPN is experimental software. Review the documentation and test in your own environment before relying on it for critical connectivity or security use cases.
+MASQUE VPN is under active development. Features, supported platforms,
+configuration formats, and deployment procedures may change between releases.
+
+Before opening an issue, please:
+
+1. Check the [latest release](https://github.com/Next1971/masque-vpn/releases/latest).
+2. Review
