@@ -83,6 +83,10 @@ every network. Reachability can be affected by factors such as:
 - Network address translation, captive portals, or restrictive Wi-Fi.
 - Region-specific filtering and traffic-management policies.
 
+The current client default is TUN MTU 1369, selected as a conservative interim
+value from the available multi-network testing. See [MTU Testing](MTU-Testing)
+for the current matrix, methodology, and limits of that recommendation.
+
 Read the [censorship resistance documentation](https://github.com/Next1971/masque-vpn/blob/main/docs/CENSORSHIP.md)
 before treating a deployment as suitable for a restrictive network environment.
 
