@@ -1,134 +1,141 @@
 # Getting Started
 
-This page explains how to approach a first MASQUE VPN deployment and where to
-find the current, version-specific setup instructions.
+MASQUE VPN is an experimental, self-hosted VPN. You need your own Linux VPS and a separate client profile for every device.
 
-MASQUE VPN is a self-hosted VPN project built around QUIC, HTTP/3 `CONNECT-IP`,
-and mutual TLS (mTLS). You run the server infrastructure yourself and connect
-with a supported client application.
+This guide covers the published v2.1.0 release and iOS 2.0 on TestFlight. For exact commands and configuration formats, use the documentation matching the release you deploy.
 
-> [!WARNING]
-> MASQUE VPN is experimental software. Test it in your own environment before
-> relying on it for important connectivity or security use cases.
+## 1. What you need
 
-## What you need
+- A Linux VPS with a public address and `/dev/net/tun`.
+- Administrative access to configure the service, forwarding, and firewall.
+- Permission to allow the selected port in both the VPS firewall and the provider's cloud security group.
+- An Android phone, Android TV device, Windows PC, or a physical iPhone.
+- A secure way to transfer client credentials.
 
-Before starting, make sure you have:
+Traffic exits at your VPS. The project does not provide public servers or a commercial VPN subscription.
 
-- A VPS or server that you control.
-- Administrative access to that server.
-- A network path that permits the server traffic required by the current setup.
-- A supported client platform: Android, Android TV, or Windows.
-- Time to test from the networks where you expect to use the service.
+## 2. Install the server
 
-The server owner is responsible for the VPS provider, firewall configuration,
-DNS configuration where applicable, credentials, software updates, and
-operational security.
+Use the [server installation guide](https://github.com/Next1971/masque-vpn/blob/main/server/README.md).
 
-## Choose the current release
+Available paths:
 
-Always begin with the latest published release and its release notes:
-
-- [Latest release](https://github.com/Next1971/masque-vpn/releases/latest)
-- [All releases](https://github.com/Next1971/masque-vpn/releases)
-- [Project README](https://github.com/Next1971/masque-vpn#readme)
-
-Releases may change supported platforms, installation procedures, client
-behavior, configuration formats, or known limitations. Do not assume that
-instructions from an older build still apply to the current version.
-
-## First deployment path
-
-Use this sequence for a clean first deployment:
-
-1. Read the [README](https://github.com/Next1971/masque-vpn#readme) and choose
-   the release you intend to deploy.
-2. Prepare a VPS and confirm that you can administer its firewall and network
-   configuration.
-3. Install and configure the server by following the versioned instructions in
-   the repository and the selected release.
-4. Install a supported client application.
-5. Follow the [client documentation](https://github.com/Next1971/masque-vpn/blob/main/docs/CLIENTS.md)
-   for your platform.
-6. Import or configure the client credentials using a secure transfer method.
-7. Test a connection from a network you control.
-8. Verify basic reachability, DNS behavior, and the traffic path that matters
-   for your own use case.
-9. Keep the server and client versions recorded so that future troubleshooting
-   starts with accurate information.
-
-## Platform support
-
-Current project materials cover these client platforms:
-
-| Platform | Documentation |
+| Path | Notes |
 |---|---|
-| Android | [Client applications](https://github.com/Next1971/masque-vpn/blob/main/docs/CLIENTS.md) |
-| Android TV | [Client applications](https://github.com/Next1971/masque-vpn/blob/main/docs/CLIENTS.md) |
-| Windows | [Client applications](https://github.com/Next1971/masque-vpn/blob/main/docs/CLIENTS.md) |
+| Manual Linux installation | Review and run the server-side steps yourself |
+| `install.sh` | Fresh Ubuntu/Debian installation; verifies release checksums and refuses to overwrite an existing installation |
+| Docker Compose | Experimental; requires host networking, `NET_ADMIN`, and `/dev/net/tun` |
+| Windows VPS Setup Helper | Experimental SSH deployment from Windows using `masque-setup.exe` and a matching Linux server binary |
 
-For exact installation steps, compatibility notes, and current client-specific
-limitations, refer to the versioned client documentation rather than this Wiki
-page.
+Download server files from [v2.1.0](https://github.com/Next1971/masque-vpn/releases/tag/v2.1.0).
 
-## Network and reachability
+The Windows helper does not contain the Linux server binary. Put `vpn-server-linux-amd64` or `vpn-server-linux-arm64` beside the EXE, matching your VPS architecture.
 
-A successful local test does not guarantee that the service will work from
-every network. Reachability can be affected by factors such as:
+Do not run a fresh-install procedure over a working server just to update its binary. Preserve the CA, certificates, profiles, and configuration.
 
-- VPS-provider network policy and firewall rules.
-- Local-network or mobile-operator filtering.
-- Availability and treatment of UDP traffic.
-- DNS resolution and routing behavior.
-- Network address translation, captive portals, or restrictive Wi-Fi.
-- Region-specific filtering and traffic-management policies.
+## 3. Allow both transports
 
-The current client default is TUN MTU 1369, selected as a conservative interim
-value from the available multi-network testing. See [MTU Testing](MTU-Testing)
-for the current matrix, methodology, and limits of that recommendation.
+The server uses the same port number for two separate transports:
 
-Read the [censorship resistance documentation](https://github.com/Next1971/masque-vpn/blob/main/docs/CENSORSHIP.md)
-before treating a deployment as suitable for a restrictive network environment.
+- UDP: HTTP/3 CONNECT-IP over QUIC.
+- TCP: HTTP/2 CONNECT-IP over TLS.
 
-## Keep credentials private
+Allow UDP and TCP separately in both firewalls if you want both transports.
 
-Client credentials and private keys are security-sensitive.
+A TCP connection may display an HTML page without granting VPN access. The page is not an installation or authentication test. Because the server certificate uses a private CA, a normal browser shows a certificate warning.
 
-- Do not publish them in issues, discussions, screenshots, logs, or commits.
-- Transfer them only through a channel you trust.
-- Use distinct credentials when separate devices or users need separate access.
-- Replace credentials if you suspect that a device, backup, or transfer channel
-  has been compromised.
-- Review the [security policy](https://github.com/Next1971/masque-vpn/blob/main/SECURITY.md)
-  before reporting a potential vulnerability.
+## 4. Issue a profile for each device
 
-## If something does not work
+Follow the [client configuration guide](https://github.com/Next1971/masque-vpn/blob/main/docs/CLIENTS.md).
 
-Start with these checks:
+Use a separate `profile.masque` bundle for every device. Do not connect multiple devices with the same active profile.
 
-1. Confirm the client and server versions.
-2. Confirm that the server is running and the relevant firewall rules are in
-   place.
-3. Verify that you are using the intended endpoint and current client
-   credentials.
-4. Test from another network when possible.
-5. Review the release notes and repository documentation for known changes.
-6. Search existing [issues](https://github.com/Next1971/masque-vpn/issues) and
-   [discussions](https://github.com/Next1971/masque-vpn/discussions).
-7. If you open a report, include non-sensitive version information, client
-   platform, server environment, network context, observed behavior, and
-   sanitized logs.
+A real profile includes a client private key:
 
-See [Troubleshooting](Troubleshooting) for the Wiki troubleshooting checklist.
+- Transfer it privately.
+- Do not upload it to an issue or public chat.
+- Do not commit it to Git.
+- Treat a QR code containing the profile as credentials too.
 
-## Next steps
+Back up the server's CA securely.
 
-- [Architecture](Architecture) — understand the role of QUIC, HTTP/3,
-  `CONNECT-IP`, and mTLS.
-- [Security Model](Security-Model) — understand trust boundaries and your
-  operational responsibilities.
-- [Troubleshooting](Troubleshooting) — diagnose common deployment and
-  connectivity problems.
-- [FAQ](FAQ) — read short answers to common questions.
-- [Repository documentation](https://github.com/Next1971/masque-vpn/tree/main/docs)
-  — use the source of truth for implementation-specific instructions.
+## 5. Install a client
+
+### Android phone
+
+1. Install `masque-phone-2.1.0.apk`.
+2. Import the device's `profile.masque`.
+3. Grant VPN permission.
+4. Allow the battery-optimization exemption if requested.
+5. Connect.
+
+See the [Android guide](https://github.com/Next1971/masque-vpn/blob/main/android/README.md).
+
+### Android TV
+
+Install `masque-tv-2.1.0.apk`.
+
+Use `Paste config from clipboard` or paste-text import. Transfer the complete profile privately and clear credential-bearing clipboard contents where possible.
+
+### Windows
+
+1. Install `masque-2.1.0.msi` and approve the installation UAC prompt.
+2. Open MASQUE VPN from the Start menu as a normal user.
+3. Import the device's `profile.masque`.
+4. Connect.
+
+Closing the GUI does not disconnect the tunnel. Use Disconnect.
+
+See the [Windows guide](https://github.com/Next1971/masque-vpn/blob/main/windows/README.md).
+
+### iOS
+
+Install [iOS 2.0 through TestFlight](https://testflight.apple.com/join/x52N41V1), import a device-specific profile, and allow VPN configuration.
+
+No IPA is attached to GitHub Releases. Check the current build and expiry in TestFlight.
+
+See the [iOS guide](https://github.com/Next1971/masque-vpn/blob/main/ios/README.md).
+
+## 6. Start with the default settings
+
+Android, Android TV, and Windows v2.1.0 provide:
+
+- Automatic / UDP only / TCP only.
+- Configurable tunnel MTU, default 1340.
+- Optional kill switch, off by default.
+- Day/month traffic statistics.
+
+Start with Automatic and MTU 1340. Use explicit UDP-only and TCP-only tests when diagnosing a connection.
+
+Do not assume iOS has identical controls merely because it supports both transports.
+
+## 7. Verify the connection
+
+Check all of the following:
+
+1. The client establishes an authenticated VPN connection.
+2. The public exit address matches the VPS.
+3. DNS resolution works.
+4. Websites and other required applications work.
+5. Reconnection works after a network change.
+6. IPv6 behaves as intended if you use it.
+
+A connected status or visible TCP website alone is not sufficient.
+
+## Compatibility
+
+Existing profiles and certificates remain unchanged in v2.1.0.
+
+- Older UDP clients can use the v2.1.0 server over UDP.
+- TCP requires a v2.0.0 or v2.1.0 server.
+- v2.1.0 clients can use older servers over UDP.
+- iOS 2.0 supports UDP and TCP with the current server.
+- Older iOS 1.7 is UDP-only.
+
+## Next pages
+
+- [[Architecture]]
+- [[Troubleshooting]]
+- [[MTU Testing]]
+- [[Security Model]]
+- [[FAQ]]
