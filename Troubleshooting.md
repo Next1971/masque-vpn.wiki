@@ -1,247 +1,181 @@
 # Troubleshooting
 
-This page provides a safe first-pass checklist for common MASQUE VPN deployment
-and connectivity problems.
+Diagnose the connection in layers: server process, network reachability, authentication, tunnel routing, and application traffic.
 
-For exact installation commands, supported versions, configuration formats, and
-client-specific behavior, use the versioned documentation in the
-[main repository](https://github.com/Next1971/masque-vpn/tree/main/docs) and
-the notes for the release you are using.
+Record the client version, server version, platform, selected transport, and MTU before changing settings.
 
-> [!IMPORTANT]
-> Never post private keys, client certificates, complete configuration bundles,
-> access tokens, or unredacted logs in a public issue or discussion.
+## 1. Check the server
 
-## Start with the basics
+For a systemd installation:
 
-Before changing configuration, record:
+```bash
+systemctl status masque.service --no-pager
+journalctl -u masque -n 100 --no-pager
+```
 
-- MASQUE VPN server version or release tag.
-- Client application version.
-- Client platform and operating-system version.
-- VPS provider and operating-system version.
-- Whether the problem occurs on Wi-Fi, mobile data, or both.
-- The approximate time of the failed attempt, including timezone.
-- The exact user-visible error message.
-- Whether the deployment worked previously and what changed before it stopped.
+Check the configured port on both transports. Replace 4433 below with your actual port:
 
-Then check the [latest release](https://github.com/Next1971/masque-vpn/releases/latest)
-and its release notes. A client/server version mismatch or a recently changed
-configuration format can explain behavior that looks like a network failure.
+```bash
+ss -ulnp | grep ':4433'
+ss -tlnp | grep ':4433'
+```
 
-## Fast isolation checklist
+For Docker, inspect the container status and logs:
 
-Use this order to avoid changing many variables at once:
+```bash
+docker compose -f server/docker-compose.yml ps
+docker logs --tail 100 masque
+```
 
-1. Confirm that the server is online and that you can still administer the VPS.
-2. Confirm that the MASQUE VPN server process is running.
-3. Confirm that the client uses the intended server endpoint.
-4. Confirm that the client credentials belong to the expected deployment.
-5. Confirm that the required server firewall and provider firewall rules are
-   present.
-6. Test the same client from a different network, if possible.
-7. Test another authorized client against the same server, if available.
-8. Check whether the failure began after a client, server, operating-system,
-   firewall, DNS, or VPS-provider change.
-9. Review sanitized server and client logs around the recorded failure time.
-10. Search existing project [issues](https://github.com/Next1971/masque-vpn/issues)
-    and [discussions](https://github.com/Next1971/masque-vpn/discussions).
+A local listener does not prove that packets can pass the provider's firewall.
 
-Make one change at a time and record its result. This makes regressions and
-network-specific failures much easier to identify.
+## 2. Test UDP and TCP separately
 
-## Connection will not establish
+On Android, Android TV, or Windows v2.1.0:
 
-If the client cannot establish a connection:
+1. Try UDP only.
+2. Disconnect.
+3. Try TCP only.
+4. Keep the same profile, network, and MTU during the comparison.
 
-- Check that the hostname or IP address in the client configuration is correct.
-- Verify that the server is reachable from the client network.
-- Confirm that the server process is listening on the intended endpoint.
-- Check host-level firewall rules and VPS-provider firewall or security-group
-  rules.
-- Confirm that the network path allows the UDP traffic required by your
-  deployment.
-- Check DNS resolution if the client uses a hostname.
-- Verify that the client date and time are reasonably accurate; certificate
-  validation can fail with a substantially incorrect clock.
-- Verify that the client trusts the expected server identity.
-- Test from another Wi-Fi network or a mobile network to distinguish a
-  server-side failure from a local-network restriction.
+| Result | Next checks |
+|---|---|
+| Neither works | Server address, port, listeners, both firewalls, credentials |
+| TCP works, UDP fails | UDP firewall rules, network filtering, QUIC path conditions |
+| UDP works, TCP fails | TCP listener, TCP firewall rules, compatible server version |
+| Both connect but traffic fails | Forwarding, NAT, routes, DNS, MTU |
 
-Do not assume that a successful connection from one network proves universal
-reachability. Enterprise Wi-Fi, captive portals, mobile operators, roaming
-networks, and regional filtering can handle UDP traffic differently.
+Do not conclude that UDP is blocked solely because an application transfer stalls. MTU, packet loss, and server routing can produce similar symptoms.
 
-## Authentication or certificate errors
+## 3. A browser shows a page, but the VPN fails
 
-Authentication failures often indicate a mismatch between the client
-credentials and the server's expected trust configuration.
+This can be expected with v2.1.0.
 
-Check that:
-
-- You imported the intended client credential set.
-- The client certificate and private key are still present and readable by the
-  client application.
-- The client credential has not been replaced, revoked, or regenerated.
-- The client is connecting to the intended server, not an older endpoint.
-- The server certificate and client trust configuration still match.
-- The device clock is correct enough for certificate validity checks.
-- Recent server-side changes did not replace the certificate authority,
-  server certificate, or authorized-client set.
-
-Do not “fix” certificate errors by disabling verification, accepting an
-unexpected identity, or sharing credentials publicly for inspection.
-
-If you must replace credentials, use the current release-specific procedure
-and securely remove obsolete credentials from devices that no longer need them.
-
-## Connected, but traffic does not work
-
-If the client reports that it is connected but browsing or applications fail:
-
-1. Confirm whether the problem affects all traffic or only selected apps or
-   destinations.
-2. Test a simple HTTPS site and a direct IP-based destination, if appropriate,
-   to help distinguish DNS from general routing problems.
-3. Check the intended tunnel routing rules and whether any traffic is designed
-   to bypass the VPN.
-4. Verify server IP forwarding, routing, and egress configuration according to
-   the current server documentation.
-5. Check whether the VPS itself has working outbound connectivity.
-6. Check DNS resolver configuration and observe whether names resolve as
-   expected.
-7. Consider IPv4 and IPv6 separately; one address family may work while the
-   other does not.
-8. Test from another network to identify local filtering or DNS interference.
-9. Review client and server logs for routing, DNS, or tunnel errors.
-
-Do not publish destination addresses, browsing history, DNS logs, account
-identifiers, or other sensitive traffic information when seeking help.
-
-## Slow, unstable, or intermittent connections
-
-Performance and stability are affected by the entire path between the client,
-server, and destination.
+The TCP listener serves an HTML page to browsers and connections without a valid client certificate. VPN access still requires a valid client certificate and an HTTP/2 CONNECT-IP request.
 
 Check:
 
-- Signal quality and packet loss on the local network.
-- Whether the issue occurs only on Wi-Fi, only on mobile data, or on both.
-- VPS CPU, memory, disk, and network usage.
-- VPS-provider rate limits, traffic shaping, quotas, or incidents.
-- Server-region distance from the client and the destination.
-- Changes in MTU, path behavior, NAT, or local-network equipment.
-- Client and server logs for reconnects, timeouts, or repeated failures.
-- Whether the issue occurs with one client only or with multiple clients.
-- Review [MTU Testing](MTU-Testing) when symptoms suggest PMTU, fragmentation,
-  retransmission, or network-specific UDP-path differences.
+- The profile belongs to this server's CA.
+- The client certificate and private key match.
+- The certificate has not expired.
+- The client CN is not blocked.
+- The client actually supports TCP CONNECT-IP.
 
-Test with a simple comparison: the same client and server from two different
-networks. If only one network fails, preserve that observation rather than
-immediately changing the server configuration.
+The private-CA browser warning does not mean that the VPN client should disable server verification.
 
-## DNS problems
+Keep `insecure = false`.
 
-Symptoms of DNS problems can include websites failing to open while direct IP
-connections work, intermittent name resolution, or different behavior across
-networks.
+## 4. Certificate or server-name errors
 
-Check:
+Verify:
 
-- Which DNS resolver the deployment is intended to use.
-- Whether DNS requests follow the expected route.
-- Whether the client has a conflicting system, enterprise, browser, or
-  application-specific DNS setting.
-- Whether IPv4 and IPv6 DNS behavior differs.
-- Whether the problem appears only on one local network.
-- Whether a captive portal or network-policy system is intercepting DNS.
+- The configured server identity matches the certificate SAN.
+- The profile contains the correct CA.
+- The client credentials were issued under that CA.
+- Device and server clocks are correct.
+- Certificate validity dates are current.
+- No CA or certificate was accidentally replaced during an update.
 
-Avoid sharing complete DNS logs publicly. They can expose domains you visited,
-internal hostnames, or network topology.
+Changing an external port does not change the certificate's server identity.
 
-## Server is running, but no client can connect
+Do not regenerate the CA as a first troubleshooting step: existing devices trust the original CA.
 
-If every authorized client fails:
+## 5. Connected, but no internet
 
-- Verify that the server is still reachable at the expected address.
-- Check the server service status and recent logs.
-- Review recent operating-system, firewall, package, certificate, or network
-  changes.
-- Verify inbound UDP handling at both the VPS-provider and host-firewall
-  layers.
-- Confirm that the public IP address or DNS record has not changed.
-- Check certificate and client-authorization material for unintended changes.
-- Verify that the VPS is not suspended, rate-limited, out of quota, or under
-  a provider-level network restriction.
+Check the server's:
 
-If the service stopped after an upgrade, compare the installed client and
-server versions with the release notes before rolling back or making broad
-configuration changes.
+- IP forwarding.
+- Tunnel interface and addresses.
+- WAN interface used by NAT rules.
+- IPv4 NAT and firewall rules.
+- Advertised routes.
+- DNS reachability.
 
-## One network fails, another works
+If IPv6 is enabled, check IPv6 forwarding, routes, WAN connectivity, and NAT/firewall rules separately.
 
-This usually points to a network-path difference rather than a universal
-server failure.
+Use a unique profile for each device. Reusing an identity across simultaneous devices can complicate session and return-path behavior.
 
-Record:
+## 6. Slow transfers or applications that stall
 
-- The network type: home Wi-Fi, enterprise Wi-Fi, public Wi-Fi, or mobile data.
-- The country or region only if you are comfortable sharing it.
-- Whether a captive portal is present.
-- Whether ordinary UDP-based applications work on that network.
-- Whether the issue is stable, time-dependent, or intermittent.
-- Whether a different client device has the same result on that network.
+1. Return the client MTU to 1340.
+2. Compare UDP only and TCP only.
+3. Test a smaller MTU if large transfers stall.
+4. Check server load and the network path.
+5. Inspect the UDP buffer ceilings:
 
-Review the project's
-[censorship resistance documentation](https://github.com/Next1971/masque-vpn/blob/main/docs/CENSORSHIP.md)
-for reachability context and limitations. Do not assume that any protocol
-guarantees operation across every filtered or restricted network.
+```bash
+sysctl net.core.rmem_max net.core.wmem_max
+```
 
-## Collecting useful logs
+The reference deployment uses 67108864 bytes for each ceiling. See the server guide before changing system settings.
 
-When reporting a problem, collect only information relevant to the failure and
-sanitize it before sharing.
+A low ping does not guarantee high throughput. QUIC ping is smoothed QUIC RTT; a TCP-session ping is not the same metric.
 
-A useful report generally includes:
+See [[MTU Testing]].
 
-- Server and client versions.
-- Client platform and operating-system version.
-- VPS operating system and general provider context.
-- Approximate failure time and timezone.
-- Network type and whether another network works.
-- Exact visible error text.
-- Steps that reliably reproduce the issue.
-- What you expected to happen and what happened instead.
-- Sanitized log excerpts around the failure.
+## 7. Android reconnect or background failures
 
-Remove or redact:
+- Allow the requested battery-optimization exemption.
+- Check OEM background restrictions.
+- Retest after Wi-Fi/mobile-data changes.
+- Record whether the VPN service remained alive.
+- Check whether the failure affects UDP, TCP, or both.
 
-- Private keys, certificate bodies, and credential bundles.
-- Tokens, passwords, and secrets.
-- Full client configuration files.
-- Personal IP addresses, hostnames, and device identifiers unless essential.
-- DNS history, browsing history, account identifiers, and unrelated log data.
+The application's optional kill switch depends on the service lifecycle. For OS-level blocking, configure and test Android Always-on VPN / Block connections without VPN.
 
-## Before opening an issue
+Do not assume every OEM implements background behavior identically.
 
-Use this checklist:
+## 8. Windows-specific checks
 
-- Read the [README](https://github.com/Next1971/masque-vpn#readme).
-- Check the [latest release](https://github.com/Next1971/masque-vpn/releases/latest).
-- Review [client documentation](https://github.com/Next1971/masque-vpn/blob/main/docs/CLIENTS.md).
-- Search existing [issues](https://github.com/Next1971/masque-vpn/issues).
-- Search [discussions](https://github.com/Next1971/masque-vpn/discussions).
-- Reproduce the issue if possible.
-- Sanitize all logs and diagnostic material.
+| Symptom | Check |
+|---|---|
+| Service unavailable | `MasqueVpn` in `services.msc` |
+| Missing Wintun | `wintun.dll` beside the service executable |
+| Access denied in standalone console | Run the standalone console elevated |
+| Closing the window leaves VPN connected | Expected; use Disconnect |
+| No useful GUI error | Inspect the service log |
 
-For a suspected security vulnerability, do not open a public issue. Follow the
-repository [security policy](https://github.com/Next1971/masque-vpn/blob/main/SECURITY.md).
+Service log:
 
-## Related pages
+```text
+%ProgramData%\MASQUE\masque-svc.log
+```
 
-- [Getting Started](Getting-Started) — prerequisites and first deployment path.
-- [Architecture](Architecture) — protocol stack and traffic flow.
-- [Security Model](Security-Model) — credentials, trust boundaries, and limits.
-- [FAQ](FAQ) — common questions and short answers.
-- [Repository documentation](https://github.com/Next1971/masque-vpn/tree/main/docs) —
-  current, versioned technical documentation.
+Normal GUI operation does not require elevation after installation.
+
+## 9. iOS-specific checks
+
+- Use a physical device for VPN testing.
+- Confirm the installed TestFlight build has not expired.
+- Use the current iOS 2.0 build for UDP/TCP support.
+- Confirm VPN configuration permission was granted.
+- Import a fresh device-specific profile if the stored one is wrong.
+
+The old iOS 1.7 build is UDP-only. Its historical expiry date does not describe the current build.
+
+## 10. Revoked or blocked client
+
+The server reads its CN denylist at startup. Check:
+
+```text
+/opt/masque/blocked_cns
+```
+
+Also check any `tls.blocked_cns` configuration.
+
+A restart is required after changing the startup-read denylist and interrupts active sessions. Blocking a CN does not delete certificate files and is not a PKI CRL.
+
+## Reporting a bug
+
+Include:
+
+- Client/server versions and installation method.
+- OS/device.
+- Transport and MTU.
+- Reproduction steps.
+- Whether UDP and TCP differ.
+- Relevant timestamps and sanitized logs.
+
+Never attach private keys, real profiles, QR credentials, signing material, or passwords.
+
+Use [Issues](https://github.com/Next1971/masque-vpn/issues) for reproducible bugs. Follow the [security policy](https://github.com/Next1971/masque-vpn/blob/main/SECURITY.md) for vulnerabilities.
