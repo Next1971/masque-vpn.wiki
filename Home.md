@@ -1,115 +1,60 @@
 # MASQUE VPN Wiki
 
-Welcome to the documentation hub for **MASQUE VPN** — an experimental,
-self-hosted VPN based on QUIC, HTTP/3 `CONNECT-IP`, and mutual TLS (mTLS).
+MASQUE VPN is an experimental, self-hosted VPN using MASQUE CONNECT-IP with client-certificate authentication. Run the server on your own VPS and issue a separate profile for each device.
 
-MASQUE VPN is for people who want to operate their own VPN infrastructure on a
-VPS and connect with native clients. The project includes clients for Android,
-Android TV, Windows, and iOS testing through TestFlight.
+Current release: [v2.1.0](https://github.com/Next1971/masque-vpn/releases/tag/v2.1.0). Clients are available for Android, Android TV, Windows, and [iOS 2.0 through TestFlight](https://testflight.apple.com/join/x52N41V1). No IPA is attached to GitHub Releases.
 
-> [!WARNING]
-> MASQUE VPN is experimental software. Review the documentation, test in your
-> own environment, and do not rely on it as the only solution for critical
-> connectivity or security requirements.
+## What changed in v2.1.0
 
-## Current release
-
-The current GitHub release is
-[v1.7.1](https://github.com/Next1971/masque-vpn/releases/tag/v1.7.1).
-
-It includes:
-
-- `masque-1.7.1.msi` — Windows client
-- `masque-phone-1.7.1.apk` — Android phone client
-- `masque-tv-1.7.1.apk` — Android TV client
-
-v1.7.1 updates the Android and Windows clients. It does not replace the Linux
-server binary: existing 1.5.x server deployments using `connect-ip-go` v0.3.0
-remain the server-side baseline for this release.
-
-The iOS TestFlight build remains on v1.7.0. No IPA is included in v1.7.1.
+- HTTP/3 CONNECT-IP over QUIC/UDP remains the normal transport.
+- HTTP/2 CONNECT-IP over TCP uses the same port number. A valid client certificate and a CONNECT-IP request are required for VPN access.
+- A browser or a TCP connection without a valid client certificate receives an HTML page, not a VPN tunnel. The private-CA server certificate produces a browser warning. UDP does not serve a website.
+- Android, Android TV, and Windows offer Automatic / UDP only / TCP only, configurable MTU (default 1340), kill switch (off by default), day/month traffic statistics, and ping on TCP sessions.
+- iOS 2.0 on TestFlight works over UDP and TCP.
 
 ## Start here
 
-- [Repository README](https://github.com/Next1971/masque-vpn#readme)  
-  Project overview, current status, prerequisites, and quick-start information.
+1. Read the [repository README](https://github.com/Next1971/masque-vpn#readme) and [release notes](https://github.com/Next1971/masque-vpn/releases/tag/v2.1.0).
+2. Choose an installation path in the [server guide](https://github.com/Next1971/masque-vpn/blob/main/server/README.md): manual SSH, experimental Docker Compose, or the experimental Windows VPS Setup Helper.
+3. [Issue a separate configuration bundle for each device](https://github.com/Next1971/masque-vpn/blob/main/docs/CLIENTS.md). Keep profiles and private keys private.
+4. Follow the relevant client guide: [Android / Android TV](https://github.com/Next1971/masque-vpn/blob/main/android/README.md), [Windows](https://github.com/Next1971/masque-vpn/blob/main/windows/README.md), or [iOS](https://github.com/Next1971/masque-vpn/blob/main/ios/README.md).
 
-- [Releases](https://github.com/Next1971/masque-vpn/releases)  
-  Published builds, checksums where provided, release notes, and changelogs.
+## Compatibility and upgrades
 
-- [Issues](https://github.com/Next1971/masque-vpn/issues)  
-  Bug reports, feature requests, and planned work.
+Profiles and certificates do not change in v2.1.0. Older UDP clients, including v1.7.1, still work with the v2.1.0 server over UDP. TCP requires a v2.0.0 or v2.1.0 server. A v2.1.0 client still reaches older servers over UDP. The old iOS 1.7 TestFlight build is UDP-only.
 
-- [Discussions](https://github.com/Next1971/masque-vpn/discussions)  
-  Questions, deployment notes, feedback, and community discussion.
+install.sh is a fresh-install path and refuses to overwrite an existing CA, configuration, or service. Read the server documentation before upgrading; do not regenerate the CA just to update the server binary.
 
-## Versioned documentation
+## Documentation source of truth
 
-Implementation-specific, release-sensitive documentation is maintained in the
-main repository and should be treated as the source of truth for deployment,
-configuration, compatibility, and upgrades.
+Exact commands, supported options, and configuration formats are maintained beside the code. Use documentation for the release you deploy when it differs from main.
 
-- [Client applications](https://github.com/Next1971/masque-vpn/blob/main/docs/CLIENTS.md)  
-  Platform support, client status, and platform-specific notes.
-
-- [Censorship resistance](https://github.com/Next1971/masque-vpn/blob/main/docs/CENSORSHIP.md)  
-  Reachability considerations, known limitations, and deployment context.
-
-- [Roadmap](https://github.com/Next1971/masque-vpn/blob/main/docs/ROADMAP.md)  
-  Planned work, priorities, and platform direction.
-
-- [Benchmarks](https://github.com/Next1971/masque-vpn/tree/main/docs/benchmarks)  
-  Performance-test material and supporting data, where available.
-
-- [Security policy](https://github.com/Next1971/masque-vpn/blob/main/SECURITY.md)  
-  Security-reporting process and project security guidance.
-
-- [Contributing](https://github.com/Next1971/masque-vpn/blob/main/CONTRIBUTING.md)  
-  Guidelines for issues, changes, and contributions.
+- [Server installation](https://github.com/Next1971/masque-vpn/blob/main/server/README.md)
+- [Client profiles](https://github.com/Next1971/masque-vpn/blob/main/docs/CLIENTS.md)
+- [Censorship resistance and limitations](https://github.com/Next1971/masque-vpn/blob/main/docs/CENSORSHIP.md)
+- [Roadmap](https://github.com/Next1971/masque-vpn/blob/main/docs/ROADMAP.md)
+- [Benchmarks](https://github.com/Next1971/masque-vpn/tree/main/docs/benchmarks)
+- [Security policy](https://github.com/Next1971/masque-vpn/blob/main/SECURITY.md)
+- [Contributing](https://github.com/Next1971/masque-vpn/blob/main/CONTRIBUTING.md)
+- [Changelog](https://github.com/Next1971/masque-vpn/blob/main/CHANGELOG.md)
 
 ## Wiki navigation
 
-This Wiki contains durable conceptual and operational guidance. Use it for
-topics that should remain useful across releases:
-
-- [Getting Started](Getting-Started)  
-  What to prepare before deployment and where to find current setup
-  instructions.
-
-- [Architecture](Architecture)  
-  How MASQUE VPN combines QUIC, HTTP/3 `CONNECT-IP`, and mTLS.
-
-- [Troubleshooting](Troubleshooting)  
-  A first-pass checklist for reachability, UDP, certificates, clients, MTU,
-  and logs.
-
-- [MTU Testing](MTU-Testing)  
-  How to test and tune MTU-related connectivity behaviour.
-
-- [Security Model](Security-Model)  
-  Trust boundaries, credential handling, VPS-owner responsibilities, and
-  limitations.
-
-- [FAQ](FAQ)  
-  Short answers to common deployment and project-scope questions.
+- [[Getting Started]] — prerequisites and links to current installation instructions.
+- [[Architecture]] — transport and authentication concepts; consult v2.1.0 release notes for current TCP behavior.
+- [[Troubleshooting]] — reachability, certificates, logs, and client checks.
+- [[MTU Testing]] — network-path testing and MTU observations.
+- [[Security Model]] — trust boundaries, credentials, and operator responsibilities.
+- [[FAQ]] — project scope and common questions.
 
 ## Before opening an issue
 
-1. Install or test the [latest release](https://github.com/Next1971/masque-vpn/releases).
-2. Review [Troubleshooting](Troubleshooting) and the platform-specific client
-   documentation.
-3. Confirm that UDP reachability, server certificates, client credentials, and
-   VPS firewall rules are configured correctly.
-4. Include the client platform and version, server version, relevant logs,
-   error text, and steps to reproduce the problem.
-5. Never include private keys, client certificates, tokens, or other secrets
-   in an issue.
+1. Check the latest release notes and the matching server/client guides.
+2. Record client and server versions, platform, chosen transport, and MTU.
+3. Note whether the issue occurs on UDP, TCP, or both. A visible TCP webpage does not prove VPN authentication or tunnel routing works.
+4. Include reproducible steps and relevant logs with secrets removed. Never attach private keys or an unredacted real profile.
+5. Use [Issues](https://github.com/Next1971/masque-vpn/issues) for bugs and [Discussions](https://github.com/Next1971/masque-vpn/discussions) for questions and deployment notes. Report security vulnerabilities through the security policy.
 
 ## Project status
 
-MASQUE VPN is under active development. Supported platforms, client behaviour,
-configuration formats, and deployment procedures can change between releases.
-
-For exact setup instructions, supported-client details, compatibility notes,
-and release-specific configuration, always use the versioned documentation in
-the main repository.
+Experimental software, with no independent security audit. Test in your own environment; do not rely on it as your sole critical connectivity or security solution. Traffic exits at your VPS, and the VPS owner remains responsible for credentials, updates, and deployment security. No guarantee of bypassing a particular firewall.
