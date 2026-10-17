@@ -1,14 +1,3 @@
-**Готово** — `docs/ROADMAP.md` обновлён в `main`.
-
-Коммит: [`[30f14dd](https://github.com/Next1971/masque-vpn/commit/30f14dd2efa031159c34a089efd6ea09b3918725)`](https://github.com/Next1971/masque-vpn/commit/30f14dd2efa031159c34a089efd6ea09b3918725) — `docs: align roadmap with v2.1.0 release`.
-
-Исправлены Latest, статус iOS 2.0, описание TCP и веб-страницы, возможности клиентов и установщика. Старые ограничения v2.0.0 отделены от текущей версии; планы сохранены без неподтверждённых отметок о выполнении.
-
-## Новый текст Architecture Wiki
-
-Ниже готовый Markdown на английском для полной замены страницы. В саму Wiki он не опубликован.
-
-````markdown
 # Architecture
 
 MASQUE VPN is an experimental, self-hosted IP VPN. You run a Linux server on your VPS, maintain a private certificate authority, and issue a separate client profile for each device.
@@ -241,4 +230,3 @@ Existing profiles and certificates remain compatible with v2.1.0.
 - [Client profiles](https://github.com/Next1971/masque-vpn/blob/main/docs/CLIENTS.md)
 - [Roadmap](https://github.com/Next1971/masque-vpn/blob/main/docs/ROADMAP.md)
 - [Security policy](https://github.com/Next1971/masque-vpn/blob/main/SECURITY.md)
-````
