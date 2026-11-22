@@ -31,7 +31,7 @@ A local listener does not prove that packets can pass the provider's firewall.
 
 ## 2. Test UDP and TCP separately
 
-On Android, Android TV, or Windows v2.1.0:
+On Android, Android TV, or Windows v2.1.3:
 
 1. Try UDP only.
 2. Disconnect.
@@ -49,7 +49,7 @@ Do not conclude that UDP is blocked solely because an application transfer stall
 
 ## 3. A browser shows a page, but the VPN fails
 
-This can be expected with v2.1.0.
+This can be expected with the v2.1.0 server.
 
 The TCP listener serves an HTML page to browsers and connections without a valid client certificate. VPN access still requires a valid client certificate and an HTTP/2 CONNECT-IP request.
 
@@ -147,7 +147,7 @@ Normal GUI operation does not require elevation after installation.
 
 - Use a physical device for VPN testing.
 - Confirm the installed TestFlight build has not expired.
-- Use the current iOS 2.0 build for UDP/TCP support.
+- Use the current iOS 2.1.1 build for UDP/TCP support.
 - Confirm VPN configuration permission was granted.
 - Import a fresh device-specific profile if the stored one is wrong.
 

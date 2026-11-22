@@ -6,11 +6,11 @@ This page distinguishes measured observations from general recommendations. A re
 
 ## Current settings
 
-Android phone, Android TV, and Windows v2.1.0 expose a configurable client tunnel MTU with a default of 1340.
+Android phone, Android TV, and Windows v2.1.3 expose a configurable client tunnel MTU with a default of 1340.
 
 The server TUN configuration is a separate setting. The documented server example uses 1369; do not assume the client and server values must always be changed together.
 
-The v2.0.0 experiment forced client MTU 1340 and had no user-facing MTU selector. That describes the earlier experiment, not the v2.1.0 interface.
+The v2.0.0 experiment forced client MTU 1340 and had no user-facing MTU selector. That describes the earlier experiment, not the current client interface.
 
 ## Historical observation: 11 October 2026
 
