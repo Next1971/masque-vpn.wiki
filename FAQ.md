@@ -8,9 +8,9 @@ Traffic exits at your VPS.
 
 ## Which release should I download?
 
-The current GitHub Latest release is [v2.1.3](https://github.com/Next1971/masque-vpn/releases/tag/v2.1.3) — clients only: Android phone and TV APKs, a Windows MSI, and checksums.
+The current GitHub Latest release is [v2.2.0](https://github.com/Next1971/masque-vpn/releases/tag/v2.2.0) — clients only: Android phone and TV APKs, a Windows MSI, and the masque-setup.exe helper.
 
-Server files (Linux binaries, `install.sh`, `gen-config.sh`, Docker sources, and the experimental Windows VPS Setup Helper) remain on [v2.1.0](https://github.com/Next1971/masque-vpn/releases/tag/v2.1.0). Do not replace the VPS binary for v2.1.3.
+Server files (Linux binaries, `install.sh`, `gen-config.sh`, and Docker sources) remain on [v2.1.0](https://github.com/Next1971/masque-vpn/releases/tag/v2.1.0). Do not replace the VPS binary for v2.2.0.
 
 The iOS client is distributed separately through TestFlight.
 
@@ -19,7 +19,7 @@ The iOS client is distributed separately through TestFlight.
 - Android phone.
 - Android TV.
 - Windows.
-- iOS 2.1.1 through [TestFlight](https://testflight.apple.com/join/x52N41V1).
+- iOS 2.1.1 through [TestFlight](https://testflight.apple.com/join/x52N41V1); iOS 2.2.0 ships by 7 December 2026.
 
 Phone and TV use separate APKs. No IPA is attached to GitHub Releases. TestFlight availability is not an App Store release.
 
@@ -52,9 +52,9 @@ The server certificate is signed by the private CA, not a CA normally trusted by
 
 This is expected for the documented deployment. Do not enable `insecure` in the VPN client to suppress a browser warning.
 
-## Do I need new profiles after upgrading to 2.1.0 or 2.1.3?
+## Do I need new profiles after upgrading to 2.1.0, 2.1.3, or 2.2.0?
 
-No profile or certificate format change is required for the v2.1.0 server or the v2.1.3 clients.
+No profile or certificate format change is required for the v2.1.0 server or the v2.1.3/v2.2.0 clients. Since v2.2.0 a device can also store several imported profiles and switch the active one; the stored profiles migrate automatically.
 
 Preserve the existing CA, certificates, and configuration when updating the server. Do not regenerate credentials merely because the binary changed.
 
@@ -62,7 +62,7 @@ Preserve the existing CA, certificates, and configuration when updating the serv
 
 Older UDP clients, including v1.7.1, can connect to the v2.1.0 server over UDP.
 
-Older iOS 1.7 is UDP-only. iOS 2.1.1 supports UDP and TCP with the current server.
+Older iOS 1.7 is UDP-only. iOS 2.1.1 supports UDP and TCP with the current server, and iOS 2.2.0 ships by 7 December 2026.
 
 ## Can a new client use an older server?
 
@@ -84,7 +84,7 @@ The v2.1.0 Windows installer displays a profile QR code, but that alone does not
 
 ## What MTU should I use?
 
-Start with the v2.1.3 Android/TV/Windows default of 1340.
+Start with the v2.2.0 Android/TV/Windows default of 1340.
 
 If transfers stall, test smaller values systematically and compare UDP and TCP. Do not change several settings at once.
 
@@ -147,13 +147,13 @@ It is designed for fresh installation and refuses to overwrite an existing CA, c
 
 The source branch and published release assets are separate.
 
-At the documentation update, main declared Android versionName 2.1.3 and versionCode 29, matching GitHub Latest v2.1.3. This can still drift between releases; use the matching release tag and workflow when investigating release builds.
+At the documentation update, main declared Android versionName 2.2.0 and versionCode 30, matching GitHub Latest v2.2.0. This can still drift between releases; use the matching release tag and workflow when investigating release builds.
 
 ## When does the iOS build expire?
 
 Check the installed build in TestFlight.
 
-The old iOS 1.7 / Apple build 20 had a 4 December 2026 expiry. Do not apply that date to iOS 2.1.1.
+The old iOS 1.7 / Apple build 20 had a 4 December 2026 expiry. Do not apply that date to the current iOS 2.1.1 or the upcoming iOS 2.2.0 build.
 
 ## Is the project audited or guaranteed to bypass filtering?
 

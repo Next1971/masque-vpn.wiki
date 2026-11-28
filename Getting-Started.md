@@ -2,7 +2,7 @@
 
 MASQUE VPN is an experimental, self-hosted VPN. You need your own Linux VPS and a separate client profile for every device.
 
-This guide covers client release v2.1.3, the v2.1.0 server, and iOS 2.1.1 on TestFlight. For exact commands and configuration formats, use the documentation matching the release you deploy.
+This guide covers client release v2.2.0, the v2.1.0 server, and iOS 2.2.0 on TestFlight by 7 December 2026 (the published TestFlight build stays 2.1.1 until then). For exact commands and configuration formats, use the documentation matching the release you deploy.
 
 ## 1. What you need
 
@@ -63,7 +63,7 @@ Back up the server's CA securely.
 
 ### Android phone
 
-1. Install `masque-phone-2.1.3.apk`.
+1. Install `masque-phone-2.2.0.apk`.
 2. Import the device's `profile.masque`.
 3. Grant VPN permission.
 4. Allow the battery-optimization exemption if requested.
@@ -73,13 +73,13 @@ See the [Android guide](https://github.com/Next1971/masque-vpn/blob/main/android
 
 ### Android TV
 
-Install `masque-tv-2.1.3.apk`.
+Install `masque-tv-2.2.0.apk`.
 
 Use `Paste config from clipboard` or paste-text import. Transfer the complete profile privately and clear credential-bearing clipboard contents where possible.
 
 ### Windows
 
-1. Install `masque-2.1.3.msi` and approve the installation UAC prompt. Installing a newer MSI stops the old service, replaces the files, and starts the new one.
+1. Install `masque-2.2.0.msi` and approve the installation UAC prompt. Installing a newer MSI stops the old service, replaces the files, and starts the new one.
 2. Open MASQUE VPN from the Start menu as a normal user.
 3. Import the device's `profile.masque`.
 4. Connect.
@@ -90,7 +90,7 @@ See the [Windows guide](https://github.com/Next1971/masque-vpn/blob/main/windows
 
 ### iOS
 
-Install [iOS 2.1.1 through TestFlight](https://testflight.apple.com/join/x52N41V1), import a device-specific profile, and allow VPN configuration.
+Install iOS 2.2.0 through [TestFlight](https://testflight.apple.com/join/x52N41V1) — by 7 December 2026; the published build stays 2.1.1 until then. Import a device-specific profile and allow VPN configuration.
 
 No IPA is attached to GitHub Releases. Check the current build and expiry in TestFlight.
 
@@ -98,7 +98,7 @@ See the [iOS guide](https://github.com/Next1971/masque-vpn/blob/main/ios/README.
 
 ## 6. Start with the default settings
 
-Android, Android TV, and Windows v2.1.3 provide:
+Android, Android TV, and Windows v2.2.0 provide:
 
 - Automatic / UDP only / TCP only.
 - Configurable tunnel MTU, default 1340.
@@ -124,12 +124,12 @@ A connected status or visible TCP website alone is not sufficient.
 
 ## Compatibility
 
-Existing profiles and certificates remain unchanged in v2.1.3.
+Existing profiles and certificates remain unchanged in v2.2.0.
 
 - Older UDP clients can use the v2.1.0 server over UDP.
 - TCP requires a v2.0.0 or v2.1.0 server.
-- v2.1.3 clients can use older servers over UDP.
-- iOS 2.1.1 supports UDP and TCP with the current server.
+- v2.2.0 clients can use older servers over UDP.
+- iOS 2.1.1 (current TestFlight) and iOS 2.2.0 (by 7 December 2026) support UDP and TCP with the current server.
 - Older iOS 1.7 is UDP-only.
 
 ## Next pages

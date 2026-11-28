@@ -2,7 +2,7 @@
 
 MASQUE VPN is an experimental, self-hosted IP VPN. You run a Linux server on your VPS, maintain a private certificate authority, and issue a separate client profile for each device.
 
-This page describes the v2.1.0 server architecture and the current v2.1.3 clients. Exact commands and configuration formats belong in the versioned documentation beside the code.
+This page describes the v2.1.0 server architecture and the current v2.2.0 clients. Exact commands and configuration formats belong in the versioned documentation beside the code.
 
 ## 1. High-level design
 
@@ -47,7 +47,7 @@ TCP support does not turn the project into a general-purpose HTTP proxy. The VPN
 
 ### Client transport selection
 
-Android phone, Android TV, and Windows v2.1.3 expose:
+Android phone, Android TV, and Windows v2.2.0 expose:
 
 - Automatic
 - UDP only
@@ -57,7 +57,9 @@ Automatic is a connectivity mode, not a guarantee that the client continuously b
 
 The older v2.0.0 experiment had no manual transport selector and started TCP only after an unanswered UDP probe. Do not use that older interface description for the current clients.
 
-iOS 2.1.1 on TestFlight supports UDP and TCP with this server. Transport compatibility does not imply that every platform has identical UI controls.
+iOS 2.1.1 on TestFlight supports UDP and TCP with this server; iOS 2.2.0 ships by 7 December 2026. Transport compatibility does not imply that every platform has identical UI controls.
+
+Since v2.2.0, every client stores several imported profiles in per-profile directories and connects with the active one, selected in the app UI. The profile id combines the server name with the client certificate hash, so re-importing a bundle updates that entry instead of duplicating it, and pre-2.2 single-profile installs migrate automatically. Transport, MTU, and kill switch stay global per device.
 
 ## 3. TCP website versus VPN access
 
@@ -162,7 +164,7 @@ Use documentation matching the deployed release, especially when older clients a
 
 ## 8. MTU, statistics, and ping
 
-Android phone, Android TV, and Windows v2.1.3 expose a configurable tunnel MTU with a default of 1340.
+Android phone, Android TV, and Windows v2.2.0 expose a configurable tunnel MTU with a default of 1340.
 
 This is the client tunnel MTU, not a claim that every physical network has an MTU of 1340. The server TUN configuration is a separate setting.
 
@@ -202,16 +204,16 @@ See the [server installation guide](https://github.com/Next1971/masque-vpn/blob/
 | Client | Server | Available transport |
 |---|---|---|
 | Older UDP client, including v1.7.1 | v2.1.0 | UDP |
-| v2.0.0 / v2.1.0 / v2.1.3 | v2.1.0 | UDP and TCP |
-| v2.1.3 | Older UDP-only server | UDP |
-| iOS 2.1.1 TestFlight | v2.1.0 | UDP and TCP |
+| v2.0.0 / v2.1.0 / v2.1.3 / v2.2.0 | v2.1.0 | UDP and TCP |
+| v2.2.0 | Older UDP-only server | UDP |
+| iOS 2.1.1 TestFlight (2.2.0 by 7 December 2026) | v2.1.0 | UDP and TCP |
 | Older iOS 1.7 TestFlight | v2.1.0 | UDP |
 
 TCP requires a server with the HTTP/2 CONNECT-IP implementation: v2.0.0 or v2.1.0.
 
 The v2.0.0 TCP listener required a client certificate during the handshake and did not serve a website. The browser-facing HTML behavior described on this page belongs to v2.1.0.
 
-Existing profiles and certificates remain compatible with the v2.1.0 server and the v2.1.3 clients.
+Existing profiles and certificates remain compatible with the v2.1.0 server and the v2.2.0 clients.
 
 ## 11. Security boundaries and limitations
 
@@ -225,7 +227,7 @@ Existing profiles and certificates remain compatible with the v2.1.0 server and 
 ## Further reading
 
 - [Repository README](https://github.com/Next1971/masque-vpn#readme)
-- [v2.1.3 client release notes](https://github.com/Next1971/masque-vpn/releases/tag/v2.1.3)
+- [v2.2.0 client release notes](https://github.com/Next1971/masque-vpn/releases/tag/v2.2.0)
 - [v2.1.0 release notes (server)](https://github.com/Next1971/masque-vpn/releases/tag/v2.1.0)
 - [Server installation](https://github.com/Next1971/masque-vpn/blob/main/server/README.md)
 - [Client profiles](https://github.com/Next1971/masque-vpn/blob/main/docs/CLIENTS.md)
